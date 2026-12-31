@@ -1,3 +1,39 @@
+# Sentinel Scanner
+
+Autonomous multi-chain **EVM smart contract security, EVM bytecode, and regulatory compliance scanner**. Sentinel continuously monitors regulatory updates (SEC / MiCA), on-chain activity, mempool signals, and ecosystem news—fetching verified Solidity source or raw EVM bytecode across Ethereum, Polygon, Arbitrum, Optimism, and BNB Chain to generate structured risk & remediation reports, governance badges, Telegram alerts, and a Farcaster Mini App heatmap.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Regulatory & Signal Feeds (SEC, MiCA, Neynar, CryptoPanic)"] -->|"Rules & Triggers"| B["Compliance & Event Router (compliance_engine.py, event_router.py)"]
+    B -->|"Watchlist Manifest"| C["On-Chain Radar & Mempool (indexer.py, mempool_monitor.py)"]
+    C -->|"Target Contracts"| D["Source & Bytecode Fetch (etherscan.py, bytecode_analyzer.py)"]
+    D -->|"AST / Opcodes / Fuzzing"| E["Audit & Fuzzing Judge (audit_service.py, fuzzing_engine.py)"]
+    E -->|"Pass/Fail + Remediation"| F["SQLite Vault & Badges (database.py, badge_service.py)"]
+    F --> G["Dashboard, Telegram Bot & Farcaster Mini App"]
+```
+
+---
+
+## Key Capabilities & Module Map
+
+| Module | Responsibility |
+|---|---|
+| `main.py` / `audit_service.py` | End-to-end audit orchestration, LLM/local-Ollama reasoning judge, and structured JSON remediation reports |
+| `etherscan.py` / `bytecode_analyzer.py` | Multi-chain block-explorer source retrieval with raw EVM opcode/bytecode fallback for unverified contracts |
+| `fuzzing_engine.py` | Property & edge-case fuzzing harness for high-value target functions |
+| `law_fetcher.py` / `legal_diff.py` / `compliance_engine.py` / `jurisdiction.py` | Regulatory text ingestion, diff detection, and jurisdiction-aware compliance rule evaluation |
+| `indexer.py` / `mempool_monitor.py` / `sentiment_monitor.py` | High-TVL target indexing, anomalous mempool watching, and social/news exploit signal correlation |
+| `event_router.py` / `dashboard.py` | Webhook-driven re-audit server (`/webhook/onchain-change`, `/webhook/farcaster-news`, `/webhook/cryptopanic-news`) and risk heatmap UI |
+| `database.py` / `governance_report.py` / `badge_service.py` | Local SQLite audit vault, protocol governance summaries, and SVG compliance status badges |
+| `telegram_bot.py` / `telegram_notifier.py` / `notifier.py` | Real-time alert dispatch and interactive Telegram query commands |
+| `miniapp/` | Next.js Farcaster Mini App (`@farcaster/miniapp-sdk`) exposing the live Sentinel protocol risk heatmap |
+
+---
+
 ## 🚀 Quick Start (Mac mini / Unix)
 1. Clone & install:
 ```bash
@@ -124,9 +160,6 @@ curl https://your-tunnel.com/api/webhook-config
 - Use keyword triggers on Neynar: `exploit`, `rug`, `audit`
 - If using auth, include `X-Sentinel-Webhook-Token: <WEBHOOK_SHARED_SECRET>` in provider webhook headers
 
-## 📌 Built by Oxternal.0x
-A life-long learner, builder, and explorer.
-
 ## Mini App (Farcaster) Setup
 Sentinel's dashboard now supports Farcaster Mini App primitives directly from `dashboard.py`.
 
@@ -168,7 +201,7 @@ await sdk.actions.ready();
 ```
 
 ### Included Next.js Mini App
-This repo now includes a starter frontend in `miniapp/` with:
+This repo includes a starter frontend in `miniapp/` with:
 - `sdk.actions.ready()` + `sdk.actions.signIn()` wiring
 - `fc:frame` metadata in `app/head.tsx`
 - `/.well-known/farcaster.json` route
@@ -182,3 +215,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
+---
+
+## Author
+Built by **Oxternal-0x**.
