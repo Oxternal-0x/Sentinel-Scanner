@@ -186,3 +186,8 @@ node_modules/
 .next/
 *.tsbuildinfo
 .env.local
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
